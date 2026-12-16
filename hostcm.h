@@ -19,7 +19,7 @@ typedef struct _HCOpts {
 
 extern HCOpts opt;
 
-#define LOGFILE "hostcm.log"
+#define DEFAULT_LOGFILE "hostcm.log"
 
 extern void server(int fdin, int fdout);
 

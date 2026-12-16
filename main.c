@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <strings.h>
 #include <termios.h>
 #include <unistd.h>
@@ -18,8 +19,12 @@ static int xbaud[13][2] = {
     {200, B200},   {300, B300},   {600, B600},    {1200, B1200}, {2400, B2400},
     {4800, B4800}, {9600, B9600}, {19200, B19200}};
 
+static char *logfile = DEFAULT_LOGFILE;
+
 void usage(char *pn) {
-  fprintf(stderr, "usage: %s [-ebl] [-p (even|odd)] [-s baudrate] [ttyname]\n",
+  fprintf(stderr,
+          "usage: %s [-ebl] [ -L logfile ] [-p (even|odd)] [-s baudrate] "
+          "[ttyname]\n",
           pn);
 }
 
@@ -36,7 +41,7 @@ int main(int argc, char *argv[]) {
   debugfp = stderr;
 #endif
 
-  while ((c = getopt(argc, argv, "bp:s:el")) != -1) {
+  while ((c = getopt(argc, argv, "bp:s:elL:")) != -1) {
     switch (c) {
     case 'b':
       opt.stopb = CSTOPB;
@@ -44,6 +49,10 @@ int main(int argc, char *argv[]) {
 
     case 'l':
       opt.local = 1;
+      break;
+
+    case 'L':
+      logfile = strdup(optarg);
       break;
 
     case 's':
@@ -104,13 +113,13 @@ int main(int argc, char *argv[]) {
     fdin = STDIN_FILENO;
     fdout = STDOUT_FILENO;
 
-    if ((fp = fopen(LOGFILE, "a")) == NULL) {
+    if ((fp = fopen(logfile, "a")) == NULL) {
       error("Can't open log file");
       exit(-1);
     }
 
     if (setvbuf(fp, NULL, _IONBF, 0) == EOF) {
-      error("Can't set LOGFILE buffering");
+      error("Can't set log buffering");
       exit(-1);
     }
 
@@ -118,6 +127,10 @@ int main(int argc, char *argv[]) {
       opt.speed = B0; /* don't change line discipline */
     }
 
+    errorfp = fp;
+#ifdef DEBUG
+    debugfp = fp;
+#endif
   } else if (argc == 1) {
 
     if ((fdin = open(argv[0], O_RDWR)) == -1) {
