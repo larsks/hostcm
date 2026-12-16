@@ -131,7 +131,7 @@ See <http://seefigure1.com/projects/hostcm/> for more background.
   I've extracted MicroPIP as a standalone file for easy use with hostcm,
   and that can be found here:
 
-  <http://seefigure1.com/resources/hostcm/micropip.zip>
+  <http://seefigure1.com/projects/hostcm/micropip.zip>
 
 - The hostcm protocol presumes a 7 bit data path; thus, all binary
   transfers are encoded in ASCII. The scheme that hostcm uses is
