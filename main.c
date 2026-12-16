@@ -26,19 +26,79 @@ void usage(char *pn) {
 int main(int argc, char *argv[]) {
   int c, n, i;
   int fdin, fdout;
+  int speed_set = 0;
   char *pname = argv[0];
   FILE *fp;
   struct termios tsave;
 
   errorfp = stderr;
 #ifdef DEBUG
-  debugfp = stdout;
+  debugfp = stderr;
 #endif
 
-  if (argc == 1) {
+  while ((c = getopt(argc, argv, "bp:s:el")) != -1) {
+    switch (c) {
+    case 'b':
+      opt.stopb = CSTOPB;
+      break;
+
+    case 'l':
+      opt.local = 1;
+      break;
+
+    case 's':
+      n = atoi(optarg);
+
+      opt.speed = B0;
+      speed_set = 1;
+
+      /* validate baud rate; find approp. constant */
+      for (i = 0; i < sizeof(xbaud) / (sizeof(int) * 2); i++) {
+        if (n == xbaud[i][0]) {
+          opt.speed = xbaud[i][1];
+          break;
+        }
+      }
+
+      if (opt.speed == B0) {
+        error("invalid argument for speed: %d", n);
+        usage(pname);
+        exit(-1);
+      }
+
+      break;
+
+    case 'p':
+      if (strcasecmp("even", optarg) == 0) {
+        opt.parity = 0;
+        break;
+      }
+      if (strcasecmp("odd", optarg) == 0) {
+        opt.parity = PARODD;
+        break;
+      }
+      error("invalid argument to -p; must be 'even' or 'odd'");
+      usage(pname);
+      exit(-1);
+
+    case 'e':
+      opt.ext |= DIREXT;
+      break;
+
+    default:
+      usage(pname);
+      exit(-1);
+    }
+  }
+
+  argc -= optind;
+  argv += optind;
+
+  if (argc == 0) {
     /*
      * legacy mode: server uses stdin, stdout; errors, debug to logfile.
-     * presumes line discipline already set
+     * presumes line discipline already set (unless overridden by flags,
+     * e.g. -l for use over a pty)
      */
 
     fdin = STDIN_FILENO;
@@ -54,76 +114,11 @@ int main(int argc, char *argv[]) {
       exit(-1);
     }
 
-    errorfp = fp;
-#ifdef DEBUG
-    debugfp = fp;
-#endif
-    opt.speed = B0; /* don't change line discipline */
-
-  } else {
-
-    while ((c = getopt(argc, argv, "bp:s:el")) != -1) {
-      switch (c) {
-      case 'b':
-        opt.stopb = CSTOPB;
-        break;
-
-      case 'l':
-        opt.local = 1;
-        break;
-
-      case 's':
-        n = atoi(optarg);
-
-        opt.speed = B0;
-
-        /* validate baud rate; find approp. constant */
-        for (i = 0; i < sizeof(xbaud) / (sizeof(int) * 2); i++) {
-          if (n == xbaud[i][0]) {
-            opt.speed = xbaud[i][1];
-            break;
-          }
-        }
-
-        if (opt.speed == B0) {
-          error("invalid argument for speed: %d", n);
-          usage(pname);
-          exit(-1);
-        }
-
-        break;
-
-      case 'p':
-        if (strcasecmp("even", optarg) == 0) {
-          opt.parity = 0;
-          break;
-        }
-        if (strcasecmp("odd", optarg) == 0) {
-          opt.parity = PARODD;
-          break;
-        }
-        error("invalid argument to -p; must be 'even' or 'odd'");
-        usage(pname);
-        exit(-1);
-
-      case 'e':
-        opt.ext |= DIREXT;
-        break;
-
-      default:
-        usage(pname);
-        exit(-1);
-      }
+    if (!speed_set) {
+      opt.speed = B0; /* don't change line discipline */
     }
 
-    argc -= optind;
-    argv += optind;
-
-    if (argc != 1) {
-      error("missing ttyname");
-      usage(pname);
-      exit(-1);
-    }
+  } else if (argc == 1) {
 
     if ((fdin = open(argv[0], O_RDWR)) == -1) {
       error("Can't open tty %s", argv[0]);
@@ -136,6 +131,11 @@ int main(int argc, char *argv[]) {
     }
 
     fdout = fdin;
+
+  } else {
+    error("missing ttyname");
+    usage(pname);
+    exit(-1);
   }
 
   if (tcgetattr(fdin, &tsave) == -1) {
