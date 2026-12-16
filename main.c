@@ -20,11 +20,12 @@ static int xbaud[13][2] = {
     {4800, B4800}, {9600, B9600}, {19200, B19200}};
 
 static char *logfile = DEFAULT_LOGFILE;
+static char *workdir = NULL;
 
 void usage(char *pn) {
   fprintf(stderr,
           "usage: %s [-ebl] [ -L logfile ] [-p (even|odd)] [-s baudrate] "
-          "[ttyname]\n",
+          "[ -d directory] [ttyname]\n",
           pn);
 }
 
@@ -44,10 +45,14 @@ int main(int argc, char *argv[]) {
   debugfp = stderr;
 #endif
 
-  while ((c = getopt(argc, argv, "bp:s:elL:")) != -1) {
+  while ((c = getopt(argc, argv, "bp:s:elL:d:")) != -1) {
     switch (c) {
     case 'b':
       opt.stopb = CSTOPB;
+      break;
+
+    case 'd':
+      workdir = strdup(optarg);
       break;
 
     case 'l':
@@ -153,6 +158,12 @@ int main(int argc, char *argv[]) {
     error("missing ttyname");
     usage(pname);
     exit(-1);
+  }
+
+  // change directory after initialization is complete
+  if (workdir != NULL && (0 != (chdir(workdir)))) {
+    error("failed to change directory to %s", workdir);
+    exit(1);
   }
 
   if (tcgetattr(fdin, &tsave) == -1) {
