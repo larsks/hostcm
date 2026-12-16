@@ -2,6 +2,7 @@
 /* All Rights Reserved. See LICENCE for details */
 
 #include "hostcm.h"
+#include <ctype.h>
 #include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
