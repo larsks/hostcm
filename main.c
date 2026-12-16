@@ -9,7 +9,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-HCOpts opt = {B9600, PARODD, 0, 0, 0xd, 0x11, 0x13, 0};
+HCOpts opt = {B9600, 0, 0, 0, 0xd, 0x11, 0x13, 0};
 
 /* baud rate conversion table. Sigh. */
 
