@@ -6,6 +6,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
+
+char *progname = "hostcm";
 
 FILE *errorfp;
 
@@ -27,14 +30,41 @@ void dump(char *s, int n) {
 #endif
 }
 
+static void voutput(FILE *fp, int with_errno, char *s, va_list ap) {
+  time_t t;
+  struct tm *tm;
+  char tbuf[32];
+
+  time(&t);
+  tm = localtime(&t);
+  strftime(tbuf, sizeof(tbuf), "%Y-%m-%dT%H:%M:%S", tm);
+
+  fprintf(fp, "%s %s: ", tbuf, progname);
+
+  vfprintf(fp, s, ap);
+
+  if (with_errno && errno) {
+    fprintf(fp, ": %s", strerror(errno));
+  }
+
+  fprintf(fp, "\n");
+}
+
+void logmsg(char *s, ...) {
+  va_list ap;
+
+  va_start(ap, s);
+  voutput(errorfp, 0, s, ap);
+  va_end(ap);
+}
+
 void debug(char *s, ...) {
 #ifdef DEBUG
   va_list ap;
 
   va_start(ap, s);
-  vfprintf(debugfp, s, ap);
+  voutput(debugfp, 0, s, ap);
   va_end(ap);
-  fprintf(debugfp, "\n");
 #endif
 }
 
@@ -42,12 +72,6 @@ void error(char *s, ...) {
   va_list ap;
 
   va_start(ap, s);
-  vfprintf(errorfp, s, ap);
+  voutput(errorfp, 1, s, ap);
   va_end(ap);
-
-  if (errno) {
-    fprintf(errorfp, ": %s", strerror(errno));
-  }
-
-  fprintf(errorfp, "\n");
 }

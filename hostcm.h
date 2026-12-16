@@ -51,6 +51,7 @@ extern void error(char *s, ...);
 extern void debug(char *s, ...);
 
 extern FILE *errorfp;
+extern char *progname;
 
 #ifdef DEBUG
 extern FILE *debugfp;

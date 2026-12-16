@@ -36,6 +36,9 @@ int main(int argc, char *argv[]) {
   FILE *fp;
   struct termios tsave;
 
+  progname = strrchr(argv[0], '/');
+  progname = progname ? progname + 1 : argv[0];
+
   errorfp = stderr;
 #ifdef DEBUG
   debugfp = stderr;
@@ -131,6 +134,7 @@ int main(int argc, char *argv[]) {
 #ifdef DEBUG
     debugfp = fp;
 #endif
+
   } else if (argc == 1) {
 
     if ((fdin = open(argv[0], O_RDWR)) == -1) {
