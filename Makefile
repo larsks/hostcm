@@ -4,7 +4,7 @@ OBJS = $(SRCS:.c=.o)
 # adjust as appropriate. 
 # -O4 is clang specific; UNIX_LIKE indicates support for tty ioctls and non-POSIX termios extensions.
 
-CFLAGS = -g -Wall -DDEBUG -DUNIX_LIKE
+CFLAGS = -g -Wall -DUNIX_LIKE
 #CFLAGS = -O4 -Wall -DUNIX_LIKE
 
 all: hostcm
