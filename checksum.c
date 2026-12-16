@@ -7,14 +7,12 @@
 
 static char sumchar[] = "ABCDEFGHIJKLMNOP";
 
-char
-checksum(char *b, int n)
-{
-	int i, s = 0;
+char checksum(char *b, int n) {
+  int i, s = 0;
 
-	for (i = 0; i < n; i++) {
-		s += b[i] & 0xf;
-	}
+  for (i = 0; i < n; i++) {
+    s += b[i] & 0xf;
+  }
 
-	return (sumchar[s&0xf]);
+  return (sumchar[s & 0xf]);
 }

@@ -1,24 +1,24 @@
 /* HOSTCM. Copyright (c) 2013, Robert Ferguson (rob@bitscience.ca) */
 /* All Rights Reserved. See LICENCE for details */
 
-#include <termios.h>
 #include <stdio.h>
+#include <termios.h>
 
 typedef struct _HCOpts {
-	speed_t 	speed;
-	tcflag_t 	parity;
-	tcflag_t	stopb;
-	unsigned char	lineend;
-	unsigned char	prompt;
-	unsigned char	response;
-	unsigned char	ext;
-} HCOpts;	
+  speed_t speed;
+  tcflag_t parity;
+  tcflag_t stopb;
+  unsigned char lineend;
+  unsigned char prompt;
+  unsigned char response;
+  unsigned char ext;
+} HCOpts;
 
-#define DIREXT	0x1
+#define DIREXT 0x1
 
 extern HCOpts opt;
 
-#define LOGFILE	"hostcm.log"
+#define LOGFILE "hostcm.log"
 
 extern void server(int fdin, int fdout);
 
@@ -54,4 +54,3 @@ extern FILE *errorfp;
 #ifdef DEBUG
 extern FILE *debugfp;
 #endif
-
