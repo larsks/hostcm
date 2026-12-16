@@ -67,8 +67,6 @@ int setterm(int fd, HCOpts *po) {
     return (-1);
   }
 
-  printf("got here\n");
-
 #if defined(DEBUG) && defined(UNIX_LIKE)
   if (!opt.local) {
     if (ioctl(fd, TIOCMGET, &mbits) == -1) {
