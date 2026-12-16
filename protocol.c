@@ -2,6 +2,7 @@
 /* All Rights Reserved. See LICENCE for details */
 
 #include "hostcm.h"
+#include <ctype.h>
 #include <dirent.h>
 #include <fcntl.h>
 #include <libgen.h>
@@ -77,12 +78,47 @@ int hostinit(char *in, int n, char *out) {
  *	and add ",rel" to fixed files.
  */
 
+/*
+ * try to open fname with the given flags; if that fails and fname has
+ * no format extension, add "seq", "prg" or "rel" (as appropriate for
+ * the given open mode/type) and try again.
+ */
+
+static FILE *tryopen(char *fname, size_t fname_size, char *flags, char mode,
+                      char type) {
+  FILE *fp;
+
+  if ((fp = fopen(fname, flags)) != NULL) {
+    return (fp);
+  }
+
+  /* don't have a format extention, add "seq" or "prg" and try again */
+
+  if ((strchr(basename(fname), ',') == NULL) &&
+      (strlen(fname) + 5 < fname_size)) {
+    if ((mode == 'l') || (mode == 's')) {
+      strcat(fname, ",prg");
+    } else {
+      if (type == 'f') {
+        strcat(fname, ",rel");
+      } else {
+        strcat(fname, ",seq");
+      }
+    }
+
+    fp = fopen(fname, flags);
+  }
+
+  return (fp);
+}
+
 int hostopen(char *in, int n, char *out) {
   int count = 0;
   int i;
   char *p, *bn, *dn;
   char *flags;
   char fname[MAXPATHLEN]; /* ROMS will choke on any host path longer than 32b */
+  char attempt[MAXPATHLEN];
 
   /* find an open slot */
   for (i = 0; ((i < NFILES) && (ftab[i].fp != 0)); i++)
@@ -180,29 +216,24 @@ int hostopen(char *in, int n, char *out) {
 
   /* try what we're given before adding missing format extensions */
 
-  if ((ftab[i].fp = fopen(fname, flags)) == NULL) {
+  strncpy(attempt, fname, sizeof(attempt));
 
-    /* don't have a format extention, add "seq" or "prg" and try again */
+  if ((ftab[i].fp = tryopen(attempt, sizeof(attempt), flags, ftab[i].mode,
+                            ftab[i].type)) == NULL) {
 
-    if (strchr(basename(fname), ',') == NULL) {
-      if (strlen(fname) + 5 < sizeof(fname)) {
-        if ((ftab[i].mode == 'l') || (ftab[i].mode == 's')) {
-          strcat(fname, ",prg");
-        } else {
-          if (ftab[i].type == 'f') {
-            strcat(fname, ",rel");
-          } else {
-            strcat(fname, ",seq");
-          }
-        }
+    /* still haven't found the file; repeat the whole process with the
+     * filename lowercased, in case the client sent it in the wrong case */
 
-        if ((ftab[i].fp = fopen(fname, flags)) == NULL) {
-          return (hosterror(out, "open failed (%s): %s (format assumed)", fname,
-                            strerror(errno)));
-        }
-      }
-    } else {
-      return (hosterror(out, "open failed (%s): %s", fname, strerror(errno)));
+    strncpy(attempt, fname, sizeof(attempt));
+    for (p = attempt; *p != '\0'; p++) {
+      *p = tolower((unsigned char)*p);
+    }
+
+    debug("retrying open with lowercased filename = %s", attempt);
+
+    if ((ftab[i].fp = tryopen(attempt, sizeof(attempt), flags, ftab[i].mode,
+                              ftab[i].type)) == NULL) {
+      return (hosterror(out, "open failed (%s): %s", attempt, strerror(errno)));
     }
   }
 
