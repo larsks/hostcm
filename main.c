@@ -10,7 +10,7 @@
 #include <termios.h>
 #include <unistd.h>
 
-HCOpts opt = {B9600, PARODD, 0, 0xd, 0x11, 0x13, 0};
+HCOpts opt = {B9600, PARODD, 0, 0, 0xd, 0x11, 0x13, 0};
 
 /* baud rate conversion table. Sigh. */
 
@@ -20,7 +20,7 @@ static int xbaud[13][2] = {
     {4800, B4800}, {9600, B9600}, {19200, B19200}};
 
 void usage(char *pn) {
-  fprintf(stderr, "usage: %s [-e][-b][-p (even|odd)][-s baudrate][ttyname]\n",
+  fprintf(stderr, "usage: %s [-ebl] [-p (even|odd)] [-s baudrate] [ttyname]\n",
           pn);
 }
 
@@ -63,10 +63,14 @@ int main(int argc, char *argv[]) {
 
   } else {
 
-    while ((c = getopt(argc, argv, "bp:s:e")) != -1) {
+    while ((c = getopt(argc, argv, "bp:s:el")) != -1) {
       switch (c) {
       case 'b':
         opt.stopb = CSTOPB;
+        break;
+
+      case 'l':
+        opt.local = 1;
         break;
 
       case 's':

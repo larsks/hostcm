@@ -8,6 +8,7 @@ typedef struct _HCOpts {
   speed_t speed;
   tcflag_t parity;
   tcflag_t stopb;
+  tcflag_t local; // Do not set/get modem control lines
   unsigned char lineend;
   unsigned char prompt;
   unsigned char response;

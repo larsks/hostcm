@@ -29,11 +29,13 @@ int setterm(int fd, HCOpts *po) {
   debug("\tc_ospeed = %ld", t.c_ospeed);
 
 #ifdef UNIX_LIKE
-  if (ioctl(fd, TIOCMGET, &mbits) == -1) {
-    error("Can't TIOCMGET on tty fd=%d", fd);
-    return (-1);
+  if (!opt.local) {
+    if (ioctl(fd, TIOCMGET, &mbits) == -1) {
+      error("Can't TIOCMGET on tty fd=%d", fd);
+      return (-1);
+    }
+    debug("mbits = 0x%x", mbits);
   }
-  debug("mbits = 0x%x", mbits);
 #endif
 
   t.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
@@ -68,22 +70,26 @@ int setterm(int fd, HCOpts *po) {
   printf("got here\n");
 
 #if defined(DEBUG) && defined(UNIX_LIKE)
-  if (ioctl(fd, TIOCMGET, &mbits) == -1) {
-    error("Can't TIOCMGET on tty fd=%d", fd);
-    return (-1);
+  if (!opt.local) {
+    if (ioctl(fd, TIOCMGET, &mbits) == -1) {
+      error("Can't TIOCMGET on tty fd=%d", fd);
+      return (-1);
+    }
+    debug("mbits = 0x%x", mbits);
   }
-  debug("mbits = 0x%x", mbits);
 #endif
 
   /* Some USB adapters don't assert DTR by default. SuperPET UART requires it.
    */
 
 #ifdef UNIX_LIKE
-  mbits |= TIOCM_DTR | TIOCM_LE;
-  debug("set mbits to 0x%x", mbits);
-  if (ioctl(fd, TIOCMSET, &mbits) == -1) {
-    error("Can't set DTR on tty fd = %d", fd);
-    return (-1);
+  if (!opt.local) {
+    mbits |= TIOCM_DTR | TIOCM_LE;
+    debug("set mbits to 0x%x", mbits);
+    if (ioctl(fd, TIOCMSET, &mbits) == -1) {
+      error("Can't set DTR on tty fd = %d", fd);
+      return (-1);
+    }
   }
 #endif
 
@@ -102,11 +108,13 @@ int setterm(int fd, HCOpts *po) {
   debug("\tc_ospeed = %ld", t.c_ospeed);
 
 #ifdef UNIX_LIKE
-  if (ioctl(fd, TIOCMGET, &mbits) == -1) {
-    error("Can't TIOCMGET on tty fd=%d", fd);
-    return (-1);
+  if (!opt.local) {
+    if (ioctl(fd, TIOCMGET, &mbits) == -1) {
+      error("Can't TIOCMGET on tty fd=%d", fd);
+      return (-1);
+    }
+    debug("mbits = 0x%x", mbits);
   }
-  debug("mbits = 0x%x", mbits);
 #endif
 #endif
 
