@@ -71,7 +71,8 @@ int hostinit(char *in, int n, char *out) {
  * 	presumably, append opens an existing file for writing with a seek
  * 	to the end
  *
- * See 'digression.txt' for more details about file handling.
+ * See 'docs/superpet-files-and-hostcm.md' for more details about file
+ * handling.
  *
  * TODO: on open for create, we should add missing extensions. Thus,
  * 	add ",seq" by default, but add ",prg" for open mode "s",
@@ -85,7 +86,7 @@ int hostinit(char *in, int n, char *out) {
  */
 
 static FILE *tryopen(char *fname, size_t fname_size, char *flags, char mode,
-                      char type) {
+                     char type) {
   FILE *fp;
 
   if ((fp = fopen(fname, flags)) != NULL) {
