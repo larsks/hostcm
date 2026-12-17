@@ -16,7 +16,7 @@ all: hostcm
 
 .PHONY: clean
 clean:
-	rm $(OBJS) hostcm
+	rm -f $(OBJS) hostcm
 
 hostcm: $(OBJS)
 	$(CC) $(CFLAGS) -o hostcm $(OBJS)
